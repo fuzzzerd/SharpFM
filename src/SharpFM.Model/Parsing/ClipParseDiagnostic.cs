@@ -13,4 +13,11 @@ public sealed record ClipParseDiagnostic(
     ParseDiagnosticKind Kind,
     ParseDiagnosticSeverity Severity,
     string Location,
-    string Message);
+    string Message)
+{
+    /// <summary>One-based line in the stored clip XML, if known.</summary>
+    public int? Line { get; init; }
+
+    /// <summary>One-based column in the stored clip XML, if known.</summary>
+    public int? Column { get; init; }
+}

@@ -117,7 +117,9 @@ public class ClipTests
         var report = clip.Parsed.Report;
 
         Assert.True(fake.Called);
-        Assert.Single(report.SemanticDiagnostics);
+        var general = Assert.Single(report.SemanticDiagnostics);
+        Assert.Null(general.Line);
+        Assert.Null(general.Column);
         Assert.True(report.IsLossless);
         Assert.False(report.IsSemanticallyValid);
     }
@@ -147,7 +149,21 @@ public class ClipTests
         Assert.False(fake.Called);
     }
 
-    private sealed class SeenItValidator : IClipSemanticValidator
+    [Fact]
+    public void FromXml_PositionsUseStoredXmlForBothDiagnosticLists()
+    {
+        using var scope = SemanticValidatorRegistry.OverrideForTest([new SeenItValidator("/fmxmlsnippet/Step[1]/@enable")]);
+        var clip = Clip.FromXml("X", "Mac-XMSS", ViewModels.ParseFidelityTestXml.InfoOnlyStepXml);
+        var report = clip.Parsed.Report;
+        var step = Assert.Single(report.Diagnostics);
+        var attribute = Assert.Single(report.SemanticDiagnostics);
+        Assert.Equal(2, step.Line);
+        Assert.Equal(4, step.Column);
+        Assert.Equal(2, attribute.Line);
+        Assert.Equal(9, attribute.Column);
+    }
+
+    private sealed class SeenItValidator(string location = "/test") : IClipSemanticValidator
     {
         public bool Called { get; private set; }
         public IReadOnlyCollection<string> FormatIds => [IClipSemanticValidator.AllFormats];
@@ -160,7 +176,7 @@ public class ClipTests
                 new ClipParseDiagnostic(
                     ParseDiagnosticKind.UnknownStep,
                     ParseDiagnosticSeverity.Info,
-                    "/test",
+                    location,
                     "seen"),
             ];
         }

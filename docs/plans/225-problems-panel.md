@@ -1,3 +1,5 @@
+<!-- markdownlint-disable MD013 -->
+
 # Problems panel source positions
 
 ## Requirements
@@ -18,8 +20,8 @@ The user approved [#225](https://github.com/fuzzzerd/SharpFM/issues/225) alignme
 
 ### Workflow
 
-`docs/plans/225-problems-panel.md` contains requirements, architecture, decisions and progress. Scenarios: `docs/plans/acceptance/225-problems-panel.feature`. Base: master e69c5fc. Full-autonomous, one PR authorized. No blockers. User deferred all manual smoke checks to PR review. Run `dotnet test tests/SharpFM.Tests` for each increment. Final review pending. Next: M1.
+`docs/plans/225-problems-panel.md` contains requirements, architecture, decisions and progress. Scenarios: `docs/plans/acceptance/225-problems-panel.feature`. Base: master e69c5fc. Full-autonomous, one PR authorized. No blockers. User deferred all manual smoke checks to PR review. Run `dotnet test tests/SharpFM.Tests` for each increment. Final review pending. Next: M2. Design checks cover contracts, domain language, invariants, authoritative state, simplicity, root cause, comments and guards.
 
-- M1 pending, no dependencies: @m1 source coordinates, parser tests. Verification and design gate pending.
+- M1 done, no dependencies: @m1. `ClipTests` verifies both diagnostic lists and unknown paths. `dotnet test tests/SharpFM.Tests --no-restore`: 2285 passed. Design checks passed: the clip resolves both lists against one line-aware tree only for reports with problems, since strategies return models rather than trees.
 - M2 pending after M1: @m2 resize and context, view model and snippet tests. Verification and design gate pending.
 - M3 pending after M2: @m3 navigation guard, editor tests and full solution tests. Verification and design gate pending.
