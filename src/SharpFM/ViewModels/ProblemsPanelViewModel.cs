@@ -19,6 +19,10 @@ public sealed record ProblemRow(
     string Message,
     bool IsSemantic)
 {
+    public int? Line { get; init; }
+    public int? Column { get; init; }
+    public string PositionLabel => Line.HasValue && Column.HasValue ? $"Ln {Line}, Col {Column}" : "Clip";
+
     public string SeverityGlyph => Severity.Glyph();
 
     public IBrush SeverityBrush => Severity.Brush();
@@ -77,7 +81,9 @@ public sealed class ProblemsPanelViewModel : INotifyPropertyChanged
             _selectedDiagnostic = value;
             SelectedXmlSnippet = value is null || _rawXml is null
                 ? null
-                : ClipParseLocationResolver.Resolve(_rawXml, value.Location);
+                : value.Line is int line && value.Column.HasValue
+                    ? XmlSourceSnippet.Extract(_rawXml, line)
+                    : ClipParseLocationResolver.ResolveSnippet(_rawXml, value.Location);
             NotifyPropertyChanged();
             NotifyPropertyChanged(nameof(SelectedXmlSnippet));
         }
@@ -107,6 +113,8 @@ public sealed class ProblemsPanelViewModel : INotifyPropertyChanged
     /// </summary>
     public void RefreshFrom(ClipViewModel? clip)
     {
+        if (_rawXml != clip?.Clip.Xml)
+            SelectedDiagnostic = null;
         _rawXml = clip?.Clip.Xml;
 
         var rows = clip is null
@@ -136,5 +144,9 @@ public sealed class ProblemsPanelViewModel : INotifyPropertyChanged
     }
 
     private static ProblemRow ToRow(ClipParseDiagnostic diag, bool isSemantic) =>
-        new(diag.Kind, diag.Severity, diag.Location, diag.Message, isSemantic);
+        new(diag.Kind, diag.Severity, diag.Location, diag.Message, isSemantic)
+        {
+            Line = diag.Line,
+            Column = diag.Column,
+        };
 }

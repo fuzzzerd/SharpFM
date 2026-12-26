@@ -30,6 +30,14 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
+        problemsPanelBorder.PropertyChanged += (_, change) =>
+        {
+            if (change.Property != IsVisibleProperty) return;
+            var row = workspaceGrid.RowDefinitions[3];
+            row.MinHeight = problemsPanelBorder.IsVisible ? 110 : 0;
+            row.MaxHeight = problemsPanelBorder.IsVisible ? double.PositiveInfinity : 0;
+        };
+
         // "Manage Plugins..." menu item
         var managePlugins = this.FindControl<MenuItem>("managePluginsMenuItem");
         if (managePlugins != null)
