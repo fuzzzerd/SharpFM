@@ -166,6 +166,7 @@
                         Grid.Row="1"
                         ScrollViewer.HorizontalScrollBarVisibility="Auto"
                         ItemsSource="{Binding ProblemsPanel.Diagnostics}"
+                        SelectionChanged="OnProblemSelectionChanged"
                         SelectedItem="{Binding ProblemsPanel.SelectedDiagnostic, Mode=TwoWay}">
                         <ListBox.ItemTemplate>
                             <DataTemplate DataType="vm:ProblemRow">

@@ -5,6 +5,22 @@ namespace SharpFM.Tests.Editors;
 
 public class FallbackXmlEditorTests
 {
+    [Theory]
+    [InlineData(1, 1, true)]
+    [InlineData(2, 4, true)]
+    [InlineData(0, 1, false)]
+    [InlineData(3, 1, false)]
+    [InlineData(1, 0, false)]
+    [InlineData(2, 5, false)]
+    public void CanNavigateTo_RequiresMatchingSourceAndValidPosition(int line, int column, bool expected)
+    {
+        const string xml = "<a>\r\n</a>";
+        var editor = new FallbackXmlEditor(xml);
+        Assert.Equal(expected, editor.CanNavigateTo(xml, line, column));
+        editor.Document.Text = "<b>\r\n</b>";
+        Assert.False(editor.CanNavigateTo(xml, line, column));
+    }
+
     [Fact]
     public void Constructor_SetsDocumentText()
     {
