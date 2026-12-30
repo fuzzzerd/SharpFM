@@ -50,6 +50,7 @@ Grab the latest build for your platform from [Releases](https://github.com/fuzzz
 
 - **Round-trip clipboard support** for FileMaker scripts, tables, fields, and layouts.
 - **FmScript editor** with syntax highlighting, autocomplete, bracket matching, and inline validation diagnostics.
+- **Problems panel** (`Ctrl+Shift+M`): Select a diagnostic to inspect its XML context. Line and column numbers refer to the XML displayed by SharpFM. In the XML editor, selecting a located problem also moves the caret. `Clip` indicates a problem without an exact source position. Drag the top edge to resize the panel.
 - **Table/field grid editor** with inline editing, type and kind selection, and a dedicated calculation editor for calculated and summary fields.
 - **Live XML view** (`Ctrl+Shift+X`) — structured edits and raw XML stay in sync, either direction.
 - **New clips from scratch** — start an empty script (`Ctrl+N`) or table (`Ctrl+Shift+N`) without needing to copy from FileMaker first.

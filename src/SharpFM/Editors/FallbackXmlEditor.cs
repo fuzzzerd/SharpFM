@@ -27,6 +27,12 @@ public class FallbackXmlEditor : IClipEditor
         Document.TextChanged += (_, _) => _debouncer.Trigger();
     }
 
+    // The document can change before the debounced clip update reaches the Problems panel.
+    internal bool CanNavigateTo(string sourceXml, int line, int column) =>
+        line > 0 && line <= Document.LineCount &&
+        column > 0 && column <= Document.GetLineByNumber(line).Length &&
+        Document.Text == sourceXml;
+
     public string ToXml() => Document.Text;
 
     public ClipModel GetModel() => new OpaqueClipModel(Document.Text);

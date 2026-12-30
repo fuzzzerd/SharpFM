@@ -55,8 +55,25 @@ public class ProblemsPanelViewModelTests
 
         vm.SelectedDiagnostic = vm.Diagnostics[0];
 
-        Assert.NotNull(vm.SelectedXmlSnippet);
+        Assert.Equal("Ln 2, Col 4", vm.SelectedDiagnostic.PositionLabel);
+        Assert.Equal(clip.Clip.Xml, vm.SelectedXmlSnippet);
+
+        clip.HandleEditorContentChanged();
+        vm.RefreshFrom(clip);
+        Assert.Null(vm.SelectedXmlSnippet);
+        vm.SelectedDiagnostic = Assert.Single(vm.Diagnostics);
+        Assert.Equal("Clip", vm.SelectedDiagnostic.PositionLabel);
         Assert.Contains("Step", vm.SelectedXmlSnippet);
+    }
+
+    [Fact]
+    public void MalformedXml_ShowsGeneralProblemWithoutSnippet()
+    {
+        var vm = new ProblemsPanelViewModel();
+        vm.RefreshFrom(new ClipViewModel(Clip.FromXml("Broken", "Mac-XMUNKNOWN", "<oops>")));
+        vm.SelectedDiagnostic = Assert.Single(vm.Diagnostics);
+        Assert.Equal("Clip", vm.SelectedDiagnostic.PositionLabel);
+        Assert.Null(vm.SelectedXmlSnippet);
     }
 
     [Fact]

@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading;
+using System.Xml;
+using System.Xml.Linq;
 using SharpFM.Model.ClipTypes;
 using SharpFM.Model.Parsing;
 using SharpFM.Model.Scripting;
@@ -100,7 +102,40 @@ public sealed class Clip
             name,
             formatId,
             canonical,
-            () => WithSemanticDiagnostics(formatId, ClipTypeRegistry.For(formatId).Parse(canonical)));
+            () => ParseWithPositions(formatId, canonical));
+    }
+
+    private static ClipParseResult ParseWithPositions(string formatId, string xml)
+    {
+        var result = WithSemanticDiagnostics(formatId, ClipTypeRegistry.For(formatId).Parse(xml));
+        var report = result.Report;
+        if (report.IsLossless && report.IsSemanticallyValid)
+            return result;
+
+        // Strategies return models, not source trees. Share one tree across both diagnostic lists.
+        XElement root;
+        try
+        {
+            root = XElement.Parse(xml, LoadOptions.SetLineInfo);
+        }
+        catch (XmlException)
+        {
+            return result;
+        }
+
+        ClipParseDiagnostic Locate(ClipParseDiagnostic diagnostic) =>
+            ClipParseLocationResolver.ResolvePosition(root, diagnostic.Location) is { } position
+                ? diagnostic with { Line = position.Line, Column = position.Column }
+                : diagnostic;
+
+        return result with
+        {
+            Report = report with
+            {
+                Diagnostics = report.Diagnostics.Select(Locate).ToArray(),
+                SemanticDiagnostics = report.SemanticDiagnostics.Select(Locate).ToArray(),
+            },
+        };
     }
 
     private static ClipParseResult WithSemanticDiagnostics(string formatId, ClipParseResult result)

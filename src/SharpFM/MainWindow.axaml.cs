@@ -10,6 +10,7 @@ using AvaloniaEdit;
 using AvaloniaEdit.Editing;
 using SharpFM.Diagnostics;
 using SharpFM.Dialogs;
+using SharpFM.Editors;
 using SharpFM.Plugin;
 using SharpFM.Plugin.UI;
 using SharpFM.PluginManager;
@@ -29,6 +30,14 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+
+        problemsPanelBorder.PropertyChanged += (_, change) =>
+        {
+            if (change.Property != IsVisibleProperty) return;
+            var row = workspaceGrid.RowDefinitions[3];
+            row.MinHeight = problemsPanelBorder.IsVisible ? 110 : 0;
+            row.MaxHeight = problemsPanelBorder.IsVisible ? double.PositiveInfinity : 0;
+        };
 
         // "Manage Plugins..." menu item
         var managePlugins = this.FindControl<MenuItem>("managePluginsMenuItem");
@@ -67,6 +76,19 @@ public partial class MainWindow : Window
         _pluginService = pluginService;
         _pluginHost = pluginHost;
         _pluginConfigService = pluginConfigService;
+    }
+
+    private void OnProblemSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (sender is not ListBox { SelectedItem: ProblemRow { Line: int line, Column: int column } } ||
+            DataContext is not MainWindowViewModel { SelectedClip: { Editor: FallbackXmlEditor editor } clip })
+            return;
+
+        if (!editor.CanNavigateTo(clip.Clip.Xml, line, column) || clip.EditorView is not TextEditor view)
+            return;
+
+        view.CaretOffset = editor.Document.GetOffset(line, column);
+        view.ScrollTo(line, column);
     }
 
     private void OnDataContextChanged(object? sender, EventArgs e)
